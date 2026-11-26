@@ -157,6 +157,27 @@
             display: block;
             background: #000;
         }
+        /* Oculta e bloqueia o botão pop-out do Google Drive no canto superior direito */
+        .drive-popout-shield {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 58px;
+            height: 58px;
+            background: #0a0a0a;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: rgba(255,255,255,0.28);
+            user-select: none;
+            pointer-events: auto;
+        }
 
         .modal-info {
             flex: 1;
@@ -287,6 +308,8 @@
             .modal-title { font-size: 18px; margin-bottom: 8px; }
             .modal-desc { font-size: 13px; line-height: 1.6; margin-bottom: 14px; }
             .btn-close { top: 10px; right: 10px; width: 30px; height: 30px; font-size: 14px; }
+            .drive-popout-shield { top: 6px; right: 6px; width: 58px; height: 58px; border-color: transparent; }
+            .drive-popout-shield span { display: none; }
         }
 
         @media (max-width: 480px) {
@@ -398,6 +421,7 @@
         <button class="btn-close" id="closeModal" aria-label="Fechar">✕</button>
         <div class="modal-video-wrap" id="modalVideoWrap">
             <iframe id="modalDriveFrame" allow="autoplay; fullscreen" allowfullscreen></iframe>
+            <div class="drive-popout-shield" aria-hidden="true"><span>JG</span></div>
         </div>
         <div class="modal-info">
             <p  class="modal-category" id="modalCategory"></p>
@@ -418,34 +442,204 @@
 //                Aceita texto simples ('Edição focada em retenção...') ou por idioma:
 //                'PT: Texto em português | EN: English text | ES: Texto en español'
 // `credits`: (opcional) linha discreta abaixo da descrição (ex: 'Premiere Pro • After Effects')
+const CREDIT_CLIENTE = 'PT: Captação e material bruto fornecidos pelo cliente. | EN: Filming and raw footage provided by the client. | ES: Grabación y material en bruto proporcionados por el cliente.';
+
 const VIDEOS = [
     // Vídeos Verticais (pasta Portfolio > Videos_Verticais)
-    { title: 'Tela Dividida',          category: 'social',        orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1m7pxCIjmr1wzFAnl6BOL-djPoTptr_Jl/view', description: '', credits: '' },
-    { title: 'Anúncio Mentoria 03',    category: 'social',        orientation: 'vertical',   drive: 'https://drive.google.com/file/d/16ydG5_vggBVTDUEJh59qcd3khZGtJQuK/view', description: '', credits: '' },
-    { title: 'Plano&Plano',            category: 'social',        orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1nfbpu15xNshi4SzuoaECsa81ltgCoQTN/view', description: '', credits: '' },
-    { title: 'Vicsa',                  category: 'social',        orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1jprvqhTdic8YnMwgzXEvmc0_vTdGTpfm/view', description: '', credits: '' },
-    { title: 'Clipe 02 — Aliança',     category: 'audiovisual',   orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1EW_iozkvVFLYJfJhVaqc4eIHxL1FTg2t/view', description: '', credits: '' },
-    { title: 'Aliança',                category: 'audiovisual',   orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1bnnqM7Vl9is7bTi1HEuecDoxnvEU9BOW/view', description: '', credits: '' },
-    { title: 'Clipe Viagem',           category: 'audiovisual',   orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1P35j4JTfs6Z93K5hi53qnwFni-wbsw7g/view', description: '', credits: '' },
-    { title: 'Calistenia',             category: 'social',        orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1PdJGLR8RePdZhjbGUxk2UYr9DZqNqzzG/view', description: '', credits: '' },
-    { title: 'Reels Explicativo',      category: 'social',        orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1a-8K00emU_ulASqW2a29yE9H8jilArOX/view', description: '', credits: '' },
-    { title: 'Reels',                  category: 'social',        orientation: 'vertical',   drive: 'https://drive.google.com/file/d/140WTICeWqx7iiI99xZ5jpyOcfz1RyPbp/view', description: '', credits: '' },
-    { title: 'Marcopolo',              category: 'institucional', orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1yWGtXErZW0sR0bQIsuLjBuFUkbiHf-Sg/view', description: '', credits: '' },
-    { title: 'Tutu Mineiro',           category: 'social',        orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1uT6HqbnrpLfC0UTv0iS6uudcFEJjmbL6/view', description: '', credits: '' },
-    { title: 'Vlog Aliança',           category: 'audiovisual',   orientation: 'vertical',   drive: 'https://drive.google.com/file/d/13xx3EICPfTRkHw3Z-q0-p1sEQpoFnVj7/view', description: '', credits: '' },
-    { title: 'Clipe Vertical',         category: 'audiovisual',   orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1BldolbIf62nBIrV-LJC5ro2AlIgoS5u9/view', description: '', credits: '' },
-    { title: 'Reels Dinâmico',         category: 'social',        orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1gr3VAdUW1l7YOwJg82E0Ey4g3bDH1VfW/view', description: '', credits: '' },
-    { title: 'ONEScore Clipe',         category: 'audiovisual',   orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1TiTueRWz5HdmEiLBFNE5kPtZaAnRhRiD/view', description: '', credits: '' },
-    { title: 'Clipe — Má Influência',  category: 'audiovisual',   orientation: 'vertical',   drive: 'https://drive.google.com/file/d/1v3FKxzy3OwnoJldyBjDujC4u86sxArWi/view', description: '', credits: '' },
+    {
+        title: 'Tela Dividida',
+        category: 'social',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1m7pxCIjmr1wzFAnl6BOL-djPoTptr_Jl/view',
+        description: 'PT: Edição de vídeo falado para câmera com legendagem e inserção de takes de banco de vídeo na parte superior, ilustrando visualmente o assunto abordado. | EN: Talking-head edit with subtitles and split-screen stock footage illustrating the topics discussed throughout the video. | ES: Edición de video a cámara con subtítulos e inserción de tomas de banco de video en la parte superior para ilustrar visualmente lo que se comenta.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Anúncio Mentoria 03',
+        category: 'social',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/16ydG5_vggBVTDUEJh59qcd3khZGtJQuK/view',
+        description: 'PT: Edição dinâmica a partir do vídeo bruto, com cortes ágeis, legendas animadas, lettering, efeitos, transições e tratamento de áudio e cor. | EN: High-energy ad edit from raw footage featuring animated captions, lettering, effects, transitions, and audio/color treatment. | ES: Edición dinámica a partir del video en bruto con cortes ágiles, subtítulos animados, lettering, efectos, transiciones y tratamiento de audio y color.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Plano&Plano',
+        category: 'social',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1nfbpu15xNshi4SzuoaECsa81ltgCoQTN/view',
+        description: 'PT: Montagem de clipe vertical a partir de takes enviados e pré-selecionados pelo cliente, com definição de ritmo e tratamento de áudio. | EN: Vertical highlight reel assembled from client-selected and raw footage, focusing on pacing and audio cleanup. | ES: Montaje de clip vertical a partir de tomas enviadas y preseleccionadas por el cliente, con trabajo de ritmo y tratamiento de audio.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Vicsa',
+        category: 'social',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1jprvqhTdic8YnMwgzXEvmc0_vTdGTpfm/view',
+        description: 'PT: Vídeo em motion graphics desenvolvido em looping para exibição em estande, com foco na apresentação dos produtos da marca. | EN: Looping motion graphics video designed for trade-show booth display, focused on showcasing the brand\'s product line. | ES: Video en motion graphics creado en bucle para exhibición en stand, enfocado en la presentación de los productos de la marca.',
+        credits: 'PT: Imagens dos produtos, identidade da marca e vídeos em IA fornecidos pelo cliente. Animação e montagem das cenas realizadas por mim. | EN: Product images, brand assets, and AI-generated clips provided by the client. Animation and scene assembly only. | ES: Imágenes de productos, identidad de marca y videos con IA proporcionados por el cliente. Animación y montaje de escenas realizados por mí.'
+    },
+    {
+        title: 'Clipe 02 — Aliança',
+        category: 'audiovisual',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1EW_iozkvVFLYJfJhVaqc4eIHxL1FTg2t/view',
+        description: 'PT: Edição e montagem de clipe a partir dos takes fornecidos pelo cliente, com ajuste de cor e trilha sonora. | EN: Clip editing and assembly from client-provided footage, including color grading and soundtrack. | ES: Edición y montaje de clip a partir de las tomas proporcionadas por el cliente, con ajuste de color y banda sonora.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Aliança',
+        category: 'audiovisual',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1bnnqM7Vl9is7bTi1HEuecDoxnvEU9BOW/view',
+        description: 'PT: Montagem de clipe a partir dos takes enviados pelo cliente, com correção de cor e adição de trilha sonora. | EN: Highlight reel edited from client footage with color correction and soundtrack. | ES: Montaje de clip a partir de las tomas enviadas por el cliente, con corrección de color y banda sonora.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Clipe Viagem',
+        category: 'audiovisual',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1P35j4JTfs6Z93K5hi53qnwFni-wbsw7g/view',
+        description: 'PT: Decupagem e seleção dos melhores momentos entre diversos takes, montagem do clipe com trilha sonora, efeitos e tratamento de áudio. | EN: Footage curation and selection of the best moments, assembled into a travel reel with soundtrack, visual effects, and audio mixing. | ES: Selección de los mejores momentos entre diversas tomas y montaje del clip con banda sonora, efectos y ajuste de audio.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Calistenia',
+        category: 'social',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1PdJGLR8RePdZhjbGUxk2UYr9DZqNqzzG/view',
+        description: 'PT: Montagem e cortes a partir dos vídeos e da trilha enviados pelo cliente, com tratamento de cor, ajuste de áudio e legendagem sincronizada. | EN: Video assembly and cuts from client-provided footage and soundtrack, with color grading, audio mixing, and synced subtitles. | ES: Montaje y cortes a partir de los videos y la música enviados por el cliente, con tratamiento de color, ajuste de audio y subtitulado sincronizado.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Reels Explicativo',
+        category: 'social',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1a-8K00emU_ulASqW2a29yE9H8jilArOX/view',
+        description: 'PT: Edição de vídeo em câmera direta com legendagem e sobreposição de imagens de banco de vídeo relacionadas ao tema abordado. | EN: Talking-head explainer edit with subtitles and relevant stock-footage overlays supporting the narration. | ES: Edición de video explicativo a cámara con subtítulos y superposición de material de banco de video relacionado con el tema.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Reels',
+        category: 'social',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/140WTICeWqx7iiI99xZ5jpyOcfz1RyPbp/view',
+        description: 'PT: Edição completa com animação de abertura, cortes rítmicos, tratamento de áudio e legendagem. | EN: Full video editing featuring an intro animation, rhythmic cuts, audio cleanup, and subtitles. | ES: Edición completa con animación de apertura, cortes dinámicos, tratamiento de audio y subtitulado.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Marcopolo',
+        category: 'institucional',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1yWGtXErZW0sR0bQIsuLjBuFUkbiHf-Sg/view',
+        description: 'PT: Montagem de clipe destacando o ônibus da marca a partir dos takes enviados, incluindo estabilização de imagem, correção de cor e trilha sonora, seguindo as referências do cliente. | EN: Promotional reel showcasing the brand\'s bus from raw footage, including image stabilization, color correction, and soundtrack aligned with the client\'s references. | ES: Montaje de clip destacando el autobús de la marca a partir de las tomas enviadas, incluyendo estabilización de imagen, corrección de color y música según las referencias del cliente.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Tutu Mineiro',
+        category: 'social',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1uT6HqbnrpLfC0UTv0iS6uudcFEJjmbL6/view',
+        description: 'PT: Montagem de clipe gastronômico destacando a suculência e o preparo do prato do início ao fim, com cortes ágeis, ritmo dinâmico, trilha sonora e ajuste de áudio, seguindo a referência visual do cliente. | EN: Fast-paced food reel highlighting the dish\'s preparation from start to finish with appetizing cuts, soundtrack, and audio mixing, matching the client\'s visual references. | ES: Montaje de clip gastronómico que destaca la jugosidad y preparación del plato de principio a fin, con cortes ágiles, música y ajuste de audio, siguiendo las referencias del cliente.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Vlog Aliança',
+        category: 'audiovisual',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/13xx3EICPfTRkHw3Z-q0-p1sEQpoFnVj7/view',
+        description: 'PT: Montagem de vlog a partir de múltiplos takes, com ajuste de cor, trilha sonora e legendas em trechos de fala. | EN: Vlog edit assembled from multiple takes, featuring color grading, soundtrack, and subtitles during spoken segments. | ES: Montaje de vlog a partir de múltiples tomas, con ajuste de color, banda sonora y subtítulos en los momentos de diálogo.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Clipe Vertical',
+        category: 'audiovisual',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1BldolbIf62nBIrV-LJC5ro2AlIgoS5u9/view',
+        description: 'PT: Montagem de clipe vertical a partir dos takes enviados, com adição de trilha sonora, efeitos e correção de cor. | EN: Vertical reel assembled from raw footage with soundtrack, visual effects, and color correction. | ES: Montaje de clip vertical a partir de las tomas enviadas, con banda sonora, efectos y corrección de color.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Reels Dinâmico',
+        category: 'social',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1gr3VAdUW1l7YOwJg82E0Ey4g3bDH1VfW/view',
+        description: 'PT: Otimização de vídeo para redes sociais a partir do material bruto e do roteiro, removendo pausas e erros para deixar a fala fluida, com inserção de músicas e imagens nos pontos pré-definidos, além de ajuste de áudio e cor. | EN: Social media video optimization from raw footage and script, cutting pauses and mistakes for smooth pacing, adding music and visuals at planned beats, plus audio and color treatment. | ES: Optimización de video para redes sociales a partir del material en bruto y el guion, eliminando pausas y errores para dar fluidez, integrando música e imágenes en los momentos definidos, además de ajuste de audio y color.',
+        credits: 'PT: Captação, material bruto e roteiro fornecidos pelo cliente. | EN: Filming, raw footage, and script provided by the client. | ES: Grabación, material en bruto y guion proporcionados por el cliente.'
+    },
+    {
+        title: 'ONEScore Clipe',
+        category: 'audiovisual',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1TiTueRWz5HdmEiLBFNE5kPtZaAnRhRiD/view',
+        description: 'PT: Seleção dos melhores takes e montagem de clipe destacando o estande da marca, com correção de cor, tratamento de áudio e aplicação do GC enviado pelo cliente. | EN: Footage selection and highlight reel showcasing the brand\'s event booth, including color correction, audio treatment, and integration of client-provided lower thirds. | ES: Selección de las mejores tomas y montaje del clip destacando el stand de la marca, con corrección de color, tratamiento de audio y aplicación de los gráficos enviados por el cliente.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Clipe — Má Influência',
+        category: 'audiovisual',
+        orientation: 'vertical',
+        drive: 'https://drive.google.com/file/d/1v3FKxzy3OwnoJldyBjDujC4u86sxArWi/view',
+        description: 'PT: Montagem narrativa de videoclipe a partir dos takes enviados, estruturando cortes e ritmo conforme a história e o roteiro definidos. | EN: Narrative music video edit assembled from raw takes, structuring cuts and pacing according to the storyline and script. | ES: Montaje narrativo de videoclip a partir de las tomas enviadas, estructurando cortes y ritmo según la historia y el guion definidos.',
+        credits: 'PT: Captação, material bruto e música fornecidos pelo cliente. | EN: Filming, raw footage, and music provided by the client. | ES: Grabación, material en bruto y música proporcionados por el cliente.'
+    },
 
     // Vídeos Horizontais (pasta Portfolio > Videos_Horizontais)
-    { title: 'Clipe Horizontal',       category: 'audiovisual',   orientation: 'horizontal', drive: 'https://drive.google.com/file/d/1T6lVMkZG7Yo9LuvrA04_6WJaR-VGIL0r/view', description: '', credits: '' },
-    { title: 'Vídeo Horizontal',       category: 'audiovisual',   orientation: 'horizontal', drive: 'https://drive.google.com/file/d/1WGQ-y4dx2BNSFGdM_yyAq5AsYWdHSPeZ/view', description: '', credits: '' },
-    { title: 'Vídeo Longo',            category: 'audiovisual',   orientation: 'horizontal', drive: 'https://drive.google.com/file/d/1NfjA074gsDaOi86EW0apn2PAA43k1gmZ/view', description: '', credits: '' },
-    { title: 'Roteiro Vídeo Horizontal', category: 'audiovisual', orientation: 'horizontal', drive: 'https://drive.google.com/file/d/1DqdbPfgy43WLMmp9ZY5VQ1QAWLABkQ1x/view', description: '', credits: '' },
-    { title: 'MDLZ',                   category: 'institucional', orientation: 'horizontal', drive: 'https://drive.google.com/file/d/1M5FteX_XvN3qWpzHRrW8cbVHJjAHBbV1/view', description: '', credits: '' },
-    { title: 'Estilo Alex Hormozi',    category: 'motion',        orientation: 'horizontal', drive: 'https://drive.google.com/file/d/1dcIo_GwZc7RcdKUmuDGfxT3QYO5sj4cF/view', description: '', credits: '' },
-    { title: 'Saul Bass Motion',       category: 'motion',        orientation: 'horizontal', drive: 'https://drive.google.com/file/d/1AXXk1S8oOjCHFUQBFpf3WF4PKGxZ-kfx/view', description: '', credits: '' }
+    {
+        title: 'Clipe Horizontal',
+        category: 'audiovisual',
+        orientation: 'horizontal',
+        drive: 'https://drive.google.com/file/d/1T6lVMkZG7Yo9LuvrA04_6WJaR-VGIL0r/view',
+        description: 'PT: Versão horizontal do clipe Plano&Plano: montagem a partir dos takes enviados e pré-selecionados pelo cliente, com adição de trilha sonora e ajuste de áudio. | EN: Horizontal version of the Plano&Plano reel: assembled from raw and pre-selected client footage with soundtrack and audio mixing. | ES: Versión horizontal del clip Plano&Plano: montaje a partir de las tomas enviadas y preseleccionadas por el cliente, con banda sonora y ajuste de audio.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Vídeo Horizontal',
+        category: 'audiovisual',
+        orientation: 'horizontal',
+        drive: 'https://drive.google.com/file/d/1WGQ-y4dx2BNSFGdM_yyAq5AsYWdHSPeZ/view',
+        description: 'PT: Criação das cenas e do áudio a partir do roteiro enviado pelo cliente, sincronizando as imagens dos artistas com a trilha e a narração. | EN: Scene and audio creation based on the client\'s script, synchronizing artist visuals seamlessly with the audio track. | ES: Creación de escenas y audio a partir del guion enviado por el cliente, sincronizando las imágenes de los artistas con la pista de audio.',
+        credits: 'PT: Roteiro fornecido pelo cliente. | EN: Script provided by the client. | ES: Guion proporcionado por el cliente.'
+    },
+    {
+        title: 'Vídeo Longo',
+        category: 'audiovisual',
+        orientation: 'horizontal',
+        drive: 'https://drive.google.com/file/d/1NfjA074gsDaOi86EW0apn2PAA43k1gmZ/view',
+        description: 'PT: Edição de vídeo bruto falado para câmera, incluindo cortes, tratamento de áudio e desenvolvimento de cenas animadas em motion graphics (After Effects e Premiere Pro) para trazer mais dinamismo ao conteúdo. | EN: Long-form talking-head edit featuring clean cuts, audio treatment, and custom motion graphics scenes (After Effects & Premiere Pro) to keep viewers engaged. | ES: Edición de video largo a cámara, con cortes, tratamiento de audio y escenas animadas en motion graphics (After Effects y Premiere Pro) para dar mayor dinamismo al contenido.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Roteiro Vídeo Horizontal',
+        category: 'audiovisual',
+        orientation: 'horizontal',
+        drive: 'https://drive.google.com/file/d/1DqdbPfgy43WLMmp9ZY5VQ1QAWLABkQ1x/view',
+        description: 'PT: Edição a partir do material bruto com cortes, correção de cor, tratamento de áudio e inserção de letterings sutis em momentos pontuais. | EN: Edited from raw footage with clean cuts, color correction, audio treatment, and subtle lettering at key moments. | ES: Edición a partir del material en bruto con cortes, corrección de color, tratamiento de audio e inserción de letterings sutiles en momentos puntuales.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'MDLZ',
+        category: 'institucional',
+        orientation: 'horizontal',
+        drive: 'https://drive.google.com/file/d/1M5FteX_XvN3qWpzHRrW8cbVHJjAHBbV1/view',
+        description: 'PT: Animação no estilo Whiteboard Animation desenvolvida a partir do roteiro, storyboard, ilustrações e áudio enviados pelo cliente. | EN: Whiteboard Animation video produced from the client\'s script, storyboard, illustrations, and audio. | ES: Animación estilo Whiteboard Animation desarrollada a partir del guion, storyboard, ilustraciones y audio enviados por el cliente.',
+        credits: 'PT: Roteiro, storyboard, ilustrações e áudio fornecidos pelo cliente. Animação realizada por mim. | EN: Script, storyboard, illustrations, and audio provided by the client. Animation only. | ES: Guion, storyboard, ilustraciones y audio proporcionados por el cliente. Animación realizada por mí.'
+    },
+    {
+        title: 'Estilo Alex Hormozi',
+        category: 'motion',
+        orientation: 'horizontal',
+        drive: 'https://drive.google.com/file/d/1dcIo_GwZc7RcdKUmuDGfxT3QYO5sj4cF/view',
+        description: 'PT: Edição a partir de vídeo bruto em câmera direta, com cortes dinâmicos, tratamento de áudio e criação de telas em motion graphics (After Effects e Premiere Pro) para ilustrar visualmente a fala. | EN: Edited from raw talking-head footage with fast-paced cuts, audio cleanup, and custom motion graphics screens (After Effects & Premiere Pro) to visually reinforce key points. | ES: Edición a partir de video en bruto a cámara, con cortes dinámicos, tratamiento de audio y pantallas en motion graphics (After Effects y Premiere Pro) para reforzar visualmente el discurso.',
+        credits: CREDIT_CLIENTE
+    },
+    {
+        title: 'Saul Bass Motion',
+        category: 'motion',
+        orientation: 'horizontal',
+        drive: 'https://drive.google.com/file/d/1AXXk1S8oOjCHFUQBFpf3WF4PKGxZ-kfx/view',
+        description: 'PT: Projeto acadêmico desenvolvido para apresentar um folder impresso por meio de uma animação que simula sua abertura e dobras. | EN: Academic project created to showcase a printed brochure through an animation simulating its folding and opening. | ES: Proyecto académico desarrollado para presentar un folleto impreso mediante una animación que simula su apertura y pliegues.',
+        credits: 'PT: Projeto acadêmico. | EN: Academic project. | ES: Proyecto académico.'
+    }
 ];
 
 // Extrai o ID de qualquer formato de link do Google Drive (ou aceita o ID direto)
@@ -608,6 +802,12 @@ function renderModalDesc(card) {
     const descEl = document.getElementById('modalDesc');
     descEl.textContent = descText;
     descEl.style.display = descText ? 'block' : 'none';
+
+    const credits = parseDesc(card.dataset.credits);
+    const creditsText = credits[currentLang] || credits.pt || credits.en || credits.es || '';
+    const creditsEl = document.getElementById('modalCredits');
+    creditsEl.textContent = creditsText;
+    creditsEl.style.display = creditsText ? 'block' : 'none';
 }
 
 function openModal(card) {
@@ -624,11 +824,6 @@ function openModal(card) {
     document.getElementById('modalTitle').textContent    = card.dataset.title;
 
     renderModalDesc(card);
-
-    const creditsText = card.dataset.credits || '';
-    const creditsEl = document.getElementById('modalCredits');
-    creditsEl.textContent = creditsText;
-    creditsEl.style.display = creditsText ? 'block' : 'none';
 
     modalContent.classList.toggle('is-vertical', isVertical);
     modalFrame.src = getDrivePreviewUrl(driveId);
